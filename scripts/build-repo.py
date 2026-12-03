@@ -32,6 +32,7 @@ def main() -> None:
         raise SystemExit("Construisez d'abord l'application avec ./scripts/build-ios.sh")
     DEST.mkdir(parents=True, exist_ok=True)
     (DEST / "debs").mkdir(exist_ok=True)
+    (DEST / ".nojekyll").touch()
     stanzas = []
     available = [package for package in PACKAGES if package.is_file()]
     for package in available:
@@ -69,8 +70,10 @@ def main() -> None:
     (DEST / "Release").write_text("\n".join(release) + "\n", encoding="utf-8")
     (DEST / "index.html").write_text(
         "<!doctype html><html lang=fr><meta charset=utf-8><title>LegacyDrop Cydia</title>"
-        "<h1>LegacyDrop</h1><p>Dépôt Cydia pour iOS 6 à 9. "
-        "Consultez la documentation et les tests avant l'installation.</p>"
+        "<h1>LegacyDrop — préversion expérimentale</h1>"
+        "<p>Les transferts et le tweak Photos ne sont pas encore validés sur tous les appareils. "
+        "Consultez les résultats des tests avant l'installation.</p>"
+        '<p><a href="https://github.com/rb7jx9kh85-prog/LegacyDrop/blob/main/docs/FEASIBILITY.md">État des tests</a></p>'
         + "".join(f'<p><a href="debs/{html.escape(package.name)}">{html.escape(package.name)}</a></p>' for package in available)
         + "</html>\n",
         encoding="utf-8",

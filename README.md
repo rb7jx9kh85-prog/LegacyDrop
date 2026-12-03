@@ -2,9 +2,11 @@
 
 Transfert local de fichiers pour anciens iPhone et iPad. Le développement commence par l'iPhone 4S sous iOS 6.1.3 connecté au Mac du propriétaire.
 
-**État : prototype en cours de test, pas encore une version publique.** Un paquet local ARMv7 a été compilé et installé sur l'iPhone 4S sous iOS 6.1.3. L'application sert une page HTTPS sur le réseau local. La négociation TLS 1.2, la réponse HTTP, le refus d'un code incorrect et l'annonce Bonjour ont été observés. Les transferts complets et la confirmation sur l'appareil restent à valider. [État détaillé](docs/FEASIBILITY.md).
+**État : préversion expérimentale, transferts complets non encore validés.** Un paquet ARMv7 a été compilé et installé sur l'iPhone 4S sous iOS 6.1.3. L'application sert une page HTTPS sur le réseau local. La négociation TLS 1.2, la réponse HTTP, le refus d'un code incorrect et l'annonce Bonjour ont été observés. Les transferts complets et la confirmation sur l'appareil restent à valider. [État détaillé](docs/FEASIBILITY.md).
 
-Il n'existe pas encore de source Cydia LegacyDrop ni de release GitHub. Le paquet local est généré dans `build/` par `./scripts/build-ios.sh`. Le client macOS se construit avec `./scripts/build-mac.sh` et produit `build/LegacyDrop-macOS-0.1.0.zip` ; son lancement et sa découverte Bonjour sur Apple Silicon ont été vérifiés, mais ses transferts attendent un test complet. Le tweak Photos expérimental se construit avec `./scripts/build-tweak.sh` et reste non installé sur l'appareil de test. `./scripts/build-repo.py` génère un dépôt APT local contenant les paquets présents dans `build/`.
+Source Cydia expérimentale : **https://rb7jx9kh85-prog.github.io/LegacyDrop/**. Dans Cydia, ouvrir Sources, Modifier, Ajouter et saisir cette adresse. Le téléchargement HTTPS de l'index par la méthode APT de l'iPhone 4S iOS 6.1.3 a été vérifié ; l'installation depuis l'interface Cydia attend encore un essai. Installer d'abord `LegacyDrop`, puis le tweak `LegacyDrop Photos Integration` seulement si l'on souhaite essayer le partage depuis Photos.
+
+Le paquet local est généré dans `build/` par `./scripts/build-ios.sh`. Le client macOS se construit avec `./scripts/build-mac.sh` et produit `build/LegacyDrop-macOS-0.1.0.zip` ; son lancement et sa découverte Bonjour sur Apple Silicon ont été vérifiés, mais ses transferts attendent un test complet. Le tweak Photos expérimental se construit avec `./scripts/build-tweak.sh` et reste non installé sur l'appareil de test. `./scripts/build-repo.py` génère le dépôt APT publié sur GitHub Pages.
 
 Pour compiler le paquet iOS sur un autre Mac, placer un SDK iOS 9.3 dans `.toolchain/iPhoneOS9.3.sdk` ou définir `IOS_SDK` vers un SDK compatible. Le script vérifie également la présence de `ld-classic`, `ldid` et `dpkg-deb`.
 

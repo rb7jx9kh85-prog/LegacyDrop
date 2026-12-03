@@ -19,9 +19,10 @@
 | Bonjour | Service `_legacydrop._tcp.local` nommé `iPhone` visible depuis le Mac |
 | Client macOS | Application AppKit ARM64 compilée, lancée et découvrant l'iPhone par Bonjour ; transfert non encore vérifié |
 | Tweak Photos | Paquet Theos/Logos ARMv7 compilé avec cible minimale iOS 6.0 ; non installé et comportement non testé |
-| Dépôt Cydia local | Index `Packages`, `Packages.gz`, `Packages.bz2` et `Release` générés ; index et archives vérifiés localement |
+| Dépôt Cydia | Index `Packages`, `Packages.gz`, `Packages.bz2` et `Release` en ligne ; fichiers servis identiques aux fichiers locaux |
+| Accès APT iOS 6 | La méthode `/usr/lib/apt/methods/https` de l'iPhone a téléchargé `Packages.gz` depuis GitHub Pages avec le SHA-256 attendu |
 
-Le service SSH ancien n'annonce que les algorithmes de clé d'hôte `ssh-rsa` et `ssh-dss`. Une connexion a été préparée avec `ssh-rsa` et un fichier `known_hosts` séparé, car le port local 2222 a déjà servi à un autre appareil. Le propriétaire a confirmé le mot de passe SSH existant et la connexion root a réussi. Aucun mot de passe n'est enregistré dans ce projet.
+Le service SSH ancien n'annonce que les algorithmes de clé d'hôte `ssh-rsa` et `ssh-dss`. Une connexion a été préparée avec `ssh-rsa` et un fichier `known_hosts` séparé, car le port local 2222 a déjà servi à un autre appareil. Le propriétaire a confirmé le mot de passe SSH existant et la connexion root a réussi. Aucun mot de passe n'est enregistré dans ce projet. La source Cydia `https://rb7jx9kh85-prog.github.io/LegacyDrop/` a été ajoutée à `/etc/apt/sources.list.d/legacydrop.list` sur l'iPhone ; Cydia n'a pas encore été ouvert pour rafraîchir son catalogue.
 
 ## AirDrop natif
 
@@ -44,6 +45,6 @@ La [documentation Theos sur les cibles 32 bits](https://theos.dev/docs/32-bit-de
 - Transferts chiffrés et authentifiés dans les deux sens, puis photos, vidéos et autres fichiers.
 - Acceptation, annulation, reprise après erreur, pellicule, dossier Filza et intégrations iOS.
 - Tests iOS 9, iPad 2, navigateurs modernes et désinstallation.
-- Vérifier l'installation automatique de la dépendance OpenSSL, les transferts du client macOS et l'accès à un dépôt Cydia public depuis l'iPhone.
+- Vérifier l'installation via l'interface Cydia et la dépendance OpenSSL, puis les transferts du client macOS.
 
 Aucun transfert complet n'est encore présenté ici comme testé.
