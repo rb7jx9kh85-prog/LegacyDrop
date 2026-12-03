@@ -71,7 +71,7 @@ def main() -> None:
     (DEST / "index.html").write_text(
         "<!doctype html><html lang=fr><meta charset=utf-8><title>LegacyDrop Cydia</title>"
         "<h1>LegacyDrop — préversion expérimentale</h1>"
-        "<p>Les transferts et le tweak Photos ne sont pas encore validés sur tous les appareils. "
+        "<p>Un transfert de fichier texte entre iPhone 4S et Mac a été vérifié. Le tweak Photos et les autres types de fichiers attendent des tests. "
         "Consultez les résultats des tests avant l'installation.</p>"
         '<p><a href="https://github.com/rb7jx9kh85-prog/LegacyDrop/blob/main/docs/FEASIBILITY.md">État des tests</a></p>'
         + "".join(f'<p><a href="debs/{html.escape(package.name)}">{html.escape(package.name)}</a></p>' for package in available)

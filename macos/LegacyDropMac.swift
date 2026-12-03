@@ -317,7 +317,8 @@ final class LegacyDropMac: NSObject, NSApplicationDelegate, NetServiceBrowserDel
                     if let error = error { NSLog("LegacyDrop Mac request failed: %@", String(describing: error as NSError)) }
                     if self.fingerprintMismatch { self.status("Empreinte TLS différente : connexion refusée") }
                     else if let code = (response as? HTTPURLResponse)?.statusCode { self.status("Lecture refusée : HTTP \(code)") }
-                    else { self.status("Impossible de lire la liste des fichiers : \(error?.localizedDescription ?? "connexion interrompue")") }
+                    else if let error = error as NSError? { self.status("Connexion impossible (\(error.domain) \(error.code)) : \(error.localizedDescription)") }
+                    else { self.status("Connexion interrompue") }
                     return
                 }
                 self.files = json.compactMap { row in
