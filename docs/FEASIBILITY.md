@@ -9,10 +9,11 @@
 | Appairage USB | `idevicepair validate` : succès |
 | Applications | Cydia apparaît dans l'inventaire `ideviceinstaller list --all` |
 | Wi-Fi | `idevicediagnostics diagnostics All` : interface active et état `Success` |
-| SSH sur USB | Le service sur le port 22 répond à travers `iproxy`; authentification root requise |
+| SSH sur USB | Connexion root réussie à travers `iproxy` |
+| Jailbreak | `dpkg` indique l'architecture `iphoneos-arm`; MobileSubstrate 0.9.6301 est installé |
 | Chaîne ARMv7 | `ld-classic`, SDK iOS 9.3, `ldid` et `dpkg-deb` présents sur le Mac, compilation de LegacyDrop encore à vérifier |
 
-Le service SSH ancien n'annonce que les algorithmes de clé d'hôte `ssh-rsa` et `ssh-dss`. Une connexion a été préparée avec `ssh-rsa` et un fichier `known_hosts` séparé, car le port local 2222 a déjà servi à un autre appareil. L'authentification par clé n'a pas abouti. Aucun mot de passe n'a été demandé dans le chat ou enregistré dans ce projet.
+Le service SSH ancien n'annonce que les algorithmes de clé d'hôte `ssh-rsa` et `ssh-dss`. Une connexion a été préparée avec `ssh-rsa` et un fichier `known_hosts` séparé, car le port local 2222 a déjà servi à un autre appareil. Le propriétaire a confirmé le mot de passe SSH existant et la connexion root a réussi. Aucun mot de passe n'est enregistré dans ce projet.
 
 ## AirDrop natif
 
@@ -30,7 +31,6 @@ La [documentation Theos sur les cibles 32 bits](https://theos.dev/docs/32-bit-de
 
 ## Tests qui restent à faire
 
-- Authentification SSH root pour examiner le système jailbreaké et installer un paquet de test.
 - Compilation et contrôle Mach-O ARMv7, cible minimale iOS 6.0 et dépendances.
 - Découverte Bonjour entre le Mac et l'iPhone.
 - Transferts chiffrés et authentifiés dans les deux sens, puis photos, vidéos et autres fichiers.
