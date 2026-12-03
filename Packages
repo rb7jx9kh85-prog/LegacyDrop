@@ -1,0 +1,31 @@
+Package: com.legacydrop.app
+Name: LegacyDrop
+Version: 0.1.0
+Architecture: iphoneos-arm
+Section: Applications
+Priority: optional
+Maintainer: LegacyDrop
+Depends: firmware (>= 6.0), uikittools, openssl
+Description: Transfert local de fichiers pour iPhone et iPad anciens.
+ Application native avec réception acceptée sur l'appareil et interface HTTPS locale.
+Filename: debs/com.legacydrop.app_0.1.0_iphoneos-arm.deb
+Size: 137870
+MD5sum: a95a5db0ef86955d50860216834b4670
+SHA256: 57acfb3d3e2ead8708296a7061262d904cc7d30652b2da12a911178bfb679e5b
+
+Package: com.legacydrop.share
+Name: LegacyDrop Photos Integration
+Section: Tweaks
+Priority: optional
+Maintainer: LegacyDrop
+Depends: firmware (>= 6.0), mobilesubstrate, com.legacydrop.app
+Description: Ajoute LegacyDrop au menu de partage de Photos.
+ Integration expérimentale pour appareils iOS anciens.
+Architecture: iphoneos-arm
+Version: 0.1.0
+Installed-Size: 40
+Filename: debs/com.legacydrop.share_0.1.0_iphoneos-arm.deb
+Size: 4676
+MD5sum: 099f0342229c096a255d34d9088a6960
+SHA256: 679af291af3237f4422685f961b33e3c6d7611d572f417161a71b5733364b5a9
+

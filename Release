@@ -1,0 +1,17 @@
+Origin: LegacyDrop
+Label: LegacyDrop
+Suite: stable
+Codename: legacydrop
+Version: 0.1.0
+Architectures: iphoneos-arm
+Components: main
+Description: Transfert local pour anciens appareils iOS
+Date: Thu, 03 Dec 2026 15:28:05 +0000
+MD5Sum:
+ 799aaa5dc6adbd13f39433d9405fc748 1093 Packages
+ 3cceb80f17b74a3c54f01f7a1b2f5443 589 Packages.gz
+ b499b2643a6fb5b876c987ade76b58e2 657 Packages.bz2
+SHA256:
+ bf326533c9e70971e7588af4a1afdcbba4634aff47e24e691241cfe1a32a3a6b 1093 Packages
+ c3552e1e4350c86b21e226f999d69575e22e87c59635070b6a25922df573c4c8 589 Packages.gz
+ ce211e1661879dbb9a0603b40816f6e22fd1c00a096493777b29e3496b1da38b 657 Packages.bz2
