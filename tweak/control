@@ -1,0 +1,10 @@
+Package: com.legacydrop.share
+Name: LegacyDrop Photos Integration
+Version: 0.1.0
+Architecture: iphoneos-arm
+Section: Tweaks
+Priority: optional
+Maintainer: LegacyDrop
+Depends: firmware (>= 6.0), mobilesubstrate, com.legacydrop.app
+Description: Ajoute LegacyDrop au menu de partage de Photos.
+ Integration expérimentale pour appareils iOS anciens.

@@ -4,7 +4,7 @@ Transfert local de fichiers pour anciens iPhone et iPad. Le développement comme
 
 **État : prototype en cours de test, pas encore une version publique.** Un paquet local ARMv7 a été compilé et installé sur l'iPhone 4S sous iOS 6.1.3. L'application sert une page HTTPS sur le réseau local. La négociation TLS 1.2, la réponse HTTP, le refus d'un code incorrect et l'annonce Bonjour ont été observés. Les transferts complets et la confirmation sur l'appareil restent à valider. [État détaillé](docs/FEASIBILITY.md).
 
-Il n'existe pas encore de source Cydia LegacyDrop ni de release GitHub. Le paquet local est généré dans `build/` par `./scripts/build-ios.sh`. Le client macOS se construit avec `./scripts/build-mac.sh` et produit `build/LegacyDrop-macOS-0.1.0.zip` ; son lancement et sa découverte Bonjour sur Apple Silicon ont été vérifiés, mais ses transferts attendent un test complet.
+Il n'existe pas encore de source Cydia LegacyDrop ni de release GitHub. Le paquet local est généré dans `build/` par `./scripts/build-ios.sh`. Le client macOS se construit avec `./scripts/build-mac.sh` et produit `build/LegacyDrop-macOS-0.1.0.zip` ; son lancement et sa découverte Bonjour sur Apple Silicon ont été vérifiés, mais ses transferts attendent un test complet. Le tweak Photos expérimental se construit avec `./scripts/build-tweak.sh` et reste non installé sur l'appareil de test. `./scripts/build-repo.py` génère un dépôt APT local contenant les paquets présents dans `build/`.
 
 Pour compiler le paquet iOS sur un autre Mac, placer un SDK iOS 9.3 dans `.toolchain/iPhoneOS9.3.sdk` ou définir `IOS_SDK` vers un SDK compatible. Le script vérifie également la présence de `ld-classic`, `ldid` et `dpkg-deb`.
 
@@ -25,6 +25,6 @@ L'interface web permet de choisir plusieurs fichiers, d'afficher les fichiers pr
 - Intégrations Photos, Filza et SpringBoard après validation du protocole et des transferts de base.
 - AirDrop natif seulement si un chemin AWDL fiable est démontré sur l'appareil, sans modification du firmware Wi-Fi.
 
-Le serveur dépend encore de la présence de `/usr/bin/openssl` à l'installation pour créer son certificat et fonctionne seulement pendant que l'application est au premier plan. L'intégration de réception côté Mac, le tweak, la reprise de transfert et les essais iOS 9 restent à faire avant une publication stable.
+Le serveur dépend encore de la présence de `/usr/bin/openssl` à l'installation pour créer son certificat et fonctionne seulement pendant que l'application est au premier plan. Le tweak Photos est compilé mais son comportement réel reste à vérifier. L'intégration de réception côté Mac, la reprise de transfert et les essais iOS 9 restent à faire avant une publication stable.
 
 Les résultats réels, les limites et les sources figurent dans [l'analyse de faisabilité](docs/FEASIBILITY.md).

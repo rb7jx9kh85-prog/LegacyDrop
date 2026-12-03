@@ -12,7 +12,10 @@ import shutil
 import subprocess
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-PACKAGE = ROOT / "build/com.legacydrop.app_0.1.0_iphoneos-arm.deb"
+PACKAGES = [
+    ROOT / "build/com.legacydrop.app_0.1.0_iphoneos-arm.deb",
+    ROOT / "build/com.legacydrop.share_0.1.0_iphoneos-arm.deb",
+]
 DEST = ROOT / "build/cydia-repo"
 
 
@@ -25,18 +28,24 @@ def digest(path: pathlib.Path, algorithm: str) -> str:
 
 
 def main() -> None:
-    if not PACKAGE.is_file():
-        raise SystemExit("Construisez d'abord le paquet avec ./scripts/build-ios.sh")
+    if not PACKAGES[0].is_file():
+        raise SystemExit("Construisez d'abord l'application avec ./scripts/build-ios.sh")
     DEST.mkdir(parents=True, exist_ok=True)
     (DEST / "debs").mkdir(exist_ok=True)
-    packaged = DEST / "debs" / PACKAGE.name
-    shutil.copy2(PACKAGE, packaged)
-    control = subprocess.check_output(["dpkg-deb", "--field", str(PACKAGE)], text=True).rstrip()
-    stanza = (control + "\n"
-              + f"Filename: debs/{PACKAGE.name}\n"
-              + f"Size: {packaged.stat().st_size}\n"
-              + f"MD5sum: {digest(packaged, 'md5')}\n"
-              + f"SHA256: {digest(packaged, 'sha256')}\n\n")
+    stanzas = []
+    available = [package for package in PACKAGES if package.is_file()]
+    for package in available:
+        packaged = DEST / "debs" / package.name
+        shutil.copy2(package, packaged)
+        control = subprocess.check_output(["dpkg-deb", "--field", str(package)], text=True).rstrip()
+        stanzas.append(
+            control + "\n"
+            + f"Filename: debs/{package.name}\n"
+            + f"Size: {packaged.stat().st_size}\n"
+            + f"MD5sum: {digest(packaged, 'md5')}\n"
+            + f"SHA256: {digest(packaged, 'sha256')}\n\n"
+        )
+    stanza = "".join(stanzas)
     (DEST / "Packages").write_text(stanza, encoding="utf-8")
     with gzip.GzipFile(filename="", mode="wb", fileobj=(DEST / "Packages.gz").open("wb"), mtime=0) as out:
         out.write(stanza.encode())
@@ -62,7 +71,8 @@ def main() -> None:
         "<!doctype html><html lang=fr><meta charset=utf-8><title>LegacyDrop Cydia</title>"
         "<h1>LegacyDrop</h1><p>Dépôt Cydia pour iOS 6 à 9. "
         "Consultez la documentation et les tests avant l'installation.</p>"
-        f"<p><a href=\"debs/{html.escape(PACKAGE.name)}\">Télécharger le paquet</a></p></html>\n",
+        + "".join(f'<p><a href="debs/{html.escape(package.name)}">{html.escape(package.name)}</a></p>' for package in available)
+        + "</html>\n",
         encoding="utf-8",
     )
     print(f"Dépôt local prêt : {DEST}")

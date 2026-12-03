@@ -17,6 +17,7 @@
 @property (nonatomic, readonly) BOOL running;
 - (BOOL)start:(NSError **)error;
 - (void)stop;
+- (BOOL)rotatePairCode;
 - (NSArray *)history;
 - (void)addLocalFile:(NSString *)path;
 @end

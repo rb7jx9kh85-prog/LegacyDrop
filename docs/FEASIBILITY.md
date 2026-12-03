@@ -18,6 +18,8 @@
 | HTTP | Page web servie avec réponse 200 ; mauvais code refusé avec réponse 403 |
 | Bonjour | Service `_legacydrop._tcp.local` nommé `iPhone` visible depuis le Mac |
 | Client macOS | Application AppKit ARM64 compilée, lancée et découvrant l'iPhone par Bonjour ; transfert non encore vérifié |
+| Tweak Photos | Paquet Theos/Logos ARMv7 compilé avec cible minimale iOS 6.0 ; non installé et comportement non testé |
+| Dépôt Cydia local | Index `Packages`, `Packages.gz`, `Packages.bz2` et `Release` générés ; index et archives vérifiés localement |
 
 Le service SSH ancien n'annonce que les algorithmes de clé d'hôte `ssh-rsa` et `ssh-dss`. Une connexion a été préparée avec `ssh-rsa` et un fichier `known_hosts` séparé, car le port local 2222 a déjà servi à un autre appareil. Le propriétaire a confirmé le mot de passe SSH existant et la connexion root a réussi. Aucun mot de passe n'est enregistré dans ce projet.
 
@@ -35,13 +37,13 @@ Le tweak tiers TLSFix 1.1 installé sur cet iPhone intercepte SecureTransport et
 
 ## Compilation
 
-La [documentation Theos sur les cibles 32 bits](https://theos.dev/docs/32-bit-deployment) explique pourquoi un ancien éditeur de liens est nécessaire pour iOS 6. Le script `scripts/build-ios.sh` a produit un Mach-O ARMv7, minimum iOS 6.0, signé avec `ldid`, puis un paquet Debian `iphoneos-arm`. L'installation et le lancement ont été vérifiés sur l'iPhone 4S. La génération du certificat de la post-installation dépend actuellement de `/usr/bin/openssl`, présent sur cet appareil mais pas encore déclaré comme dépendance distribuable.
+La [documentation Theos sur les cibles 32 bits](https://theos.dev/docs/32-bit-deployment) explique pourquoi un ancien éditeur de liens est nécessaire pour iOS 6. Le script `scripts/build-ios.sh` a produit un Mach-O ARMv7, minimum iOS 6.0, signé avec `ldid`, puis un paquet Debian `iphoneos-arm`. L'installation et le lancement ont été vérifiés sur l'iPhone 4S. La génération du certificat de la post-installation dépend actuellement de `/usr/bin/openssl`, présent sur cet appareil. Le paquet déclare désormais `openssl` comme dépendance, mais la résolution de celle-ci depuis Cydia reste à vérifier. Le script `scripts/build-tweak.sh` compile aussi un tweak Photos optionnel ; il n'a pas encore été installé sur l'appareil.
 
 ## Tests qui restent à faire
 
 - Transferts chiffrés et authentifiés dans les deux sens, puis photos, vidéos et autres fichiers.
 - Acceptation, annulation, reprise après erreur, pellicule, dossier Filza et intégrations iOS.
 - Tests iOS 9, iPad 2, navigateurs modernes et désinstallation.
-- Fournir une dépendance de création du certificat reproductible, vérifier les transferts du client macOS et préparer un dépôt Cydia public.
+- Vérifier l'installation automatique de la dépendance OpenSSL, les transferts du client macOS et l'accès à un dépôt Cydia public depuis l'iPhone.
 
 Aucun transfert complet n'est encore présenté ici comme testé.

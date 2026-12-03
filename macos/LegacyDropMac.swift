@@ -39,7 +39,7 @@ final class FileDropView: NSView {
     }
 }
 
-final class LegacyDropMac: NSObject, NSApplicationDelegate, NetServiceBrowserDelegate, NetServiceDelegate, URLSessionDelegate, URLSessionTaskDelegate, NSTableViewDataSource, NSTableViewDelegate {
+final class LegacyDropMac: NSObject, NSApplicationDelegate, NetServiceBrowserDelegate, NetServiceDelegate, URLSessionDelegate, URLSessionTaskDelegate, URLSessionDownloadDelegate, NSTableViewDataSource, NSTableViewDelegate {
     private var window: NSWindow!
     private let browser = NetServiceBrowser()
     private var services: [NetService] = []
@@ -50,6 +50,7 @@ final class LegacyDropMac: NSObject, NSApplicationDelegate, NetServiceBrowserDel
     private var session: URLSession!
     private var expectedFingerprint = ""
     private var fingerprintMismatch = false
+    private var transferStarted = Date()
     private let devicePopup = NSPopUpButton()
     private let hostField = NSTextField()
     private let codeField = NSSecureTextField()
@@ -192,9 +193,20 @@ final class LegacyDropMac: NSObject, NSApplicationDelegate, NetServiceBrowserDel
         guard totalBytesExpectedToSend > 0 else { return }
         DispatchQueue.main.async {
             self.progress.doubleValue = 100 * Double(totalBytesSent) / Double(totalBytesExpectedToSend)
-            self.statusField.stringValue = "Envoi : \(Int(self.progress.doubleValue)) %"
+            let speed = Double(totalBytesSent) / max(Date().timeIntervalSince(self.transferStarted), 0.001) / 1024
+            self.statusField.stringValue = String(format: "Envoi : %.0f %% · %.0f Ko/s", self.progress.doubleValue, speed)
         }
     }
+
+    func urlSession(_ session: URLSession, downloadTask: URLSessionDownloadTask, didWriteData bytesWritten: Int64, totalBytesWritten: Int64, totalBytesExpectedToWrite: Int64) {
+        guard totalBytesExpectedToWrite > 0 else { return }
+        let percent = 100 * Double(totalBytesWritten) / Double(totalBytesExpectedToWrite)
+        let speed = Double(totalBytesWritten) / max(Date().timeIntervalSince(transferStarted), 0.001) / 1024
+        progress.doubleValue = percent
+        statusField.stringValue = String(format: "Réception : %.0f %% · %.0f Ko/s", percent, speed)
+    }
+
+    func urlSession(_ session: URLSession, downloadTask: URLSessionDownloadTask, didFinishDownloadingTo location: URL) {}
 
     @objc private func selectDevice() {
         let index = devicePopup.indexOfSelectedItem - 1
@@ -269,6 +281,8 @@ final class LegacyDropMac: NSObject, NSApplicationDelegate, NetServiceBrowserDel
         let name = file.lastPathComponent.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? file.lastPathComponent
         request.setValue(name, forHTTPHeaderField: "X-File-Name")
         request.setValue("application/octet-stream", forHTTPHeaderField: "Content-Type")
+        request.setValue("100-continue", forHTTPHeaderField: "Expect")
+        transferStarted = Date()
         status("En attente de l’autorisation sur l’iPhone : \(file.lastPathComponent)")
         activeTask = session.uploadTask(with: request, fromFile: file) { data, response, error in
             DispatchQueue.main.async {
@@ -335,6 +349,7 @@ final class LegacyDropMac: NSObject, NSApplicationDelegate, NetServiceBrowserDel
         guard panel.runModal() == .OK, let destination = panel.url else { return }
         let query = file.name.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? file.name
         guard let request = makeRequest("/api/download?name=\(query)") else { return }
+        transferStarted = Date()
         status("Téléchargement de \(file.name)…")
         activeTask = session.downloadTask(with: request) { temporary, response, error in
             var saved: Result<Void, Error>?

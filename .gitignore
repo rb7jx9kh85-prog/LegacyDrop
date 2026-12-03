@@ -1,4 +1,6 @@
 build/
 .toolchain/
 .theos/
+tweak/packages/
 .DS_Store
+__pycache__/

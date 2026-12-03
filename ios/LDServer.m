@@ -128,9 +128,7 @@ static NSString *LDIPv4Address(void) {
         _listenFD = -1;
         _storagePath = @"/var/mobile/Media/LegacyDrop";
         _assetsLibrary = [ALAssetsLibrary new];
-        uint32_t randomNumber = 0;
-        if (SecRandomCopyBytes(kSecRandomDefault, sizeof(randomNumber), (uint8_t *)&randomNumber) != errSecSuccess) return nil;
-        _pairCode = [NSString stringWithFormat:@"%06u", randomNumber % 1000000];
+        if (![self rotatePairCode]) return nil;
     }
     return self;
 }
@@ -168,6 +166,7 @@ static NSString *LDIPv4Address(void) {
 - (BOOL)start:(NSError **)error {
     if (self.running) return YES;
     if (![self loadIdentity:error]) return NO;
+    if (![self rotatePairCode]) return NO;
     [[NSFileManager defaultManager] createDirectoryAtPath:self.storagePath withIntermediateDirectories:YES attributes:nil error:NULL];
     int fd = socket(AF_INET, SOCK_STREAM, 0);
     if (fd < 0) return NO;
@@ -207,6 +206,17 @@ static NSString *LDIPv4Address(void) {
     [self.bonjour stop];
     self.bonjour = nil;
     if (self.listenFD >= 0) { shutdown(self.listenFD, SHUT_RDWR); close(self.listenFD); self.listenFD = -1; }
+}
+
+- (BOOL)rotatePairCode {
+    uint32_t randomNumber = 0;
+    if (SecRandomCopyBytes(kSecRandomDefault, sizeof(randomNumber), (uint8_t *)&randomNumber) != errSecSuccess) return NO;
+    @synchronized(self) {
+        self.pairCode = [NSString stringWithFormat:@"%06u", randomNumber % 1000000];
+        self.failedCodes = 0;
+        self.lockedUntil = 0;
+    }
+    return YES;
 }
 
 - (void)report:(NSString *)message {
@@ -328,10 +338,6 @@ static NSString *LDIPv4Address(void) {
     unsigned long long length = strtoull(lengthString.UTF8String ?: "", NULL, 10);
     if (!name || length == 0 || !lengthString) { LDSendResponse(ssl, 400, @"text/plain", [NSData data], nil); return; }
     if (length > LDMaxUpload) { LDSendResponse(ssl, 413, @"text/plain", [NSData data], nil); return; }
-    if ([[headers[@"expect"] lowercaseString] isEqualToString:@"100-continue"]) {
-        NSData *continueResponse = [@"HTTP/1.1 100 Continue\r\n\r\n" dataUsingEncoding:NSUTF8StringEncoding];
-        LDWriteAll(ssl, continueResponse.bytes, continueResponse.length);
-    }
     dispatch_semaphore_t approval = dispatch_semaphore_create(0);
     __block BOOL allowed = NO;
     dispatch_async(dispatch_get_main_queue(), ^{
@@ -340,6 +346,10 @@ static NSString *LDIPv4Address(void) {
     if (dispatch_semaphore_wait(approval, dispatch_time(DISPATCH_TIME_NOW, 120 * NSEC_PER_SEC)) != 0 || !allowed) {
         LDSendResponse(ssl, 403, @"application/json", LDJSON(@{ @"error": @"Refusé" }), nil);
         return;
+    }
+    if ([[headers[@"expect"] lowercaseString] isEqualToString:@"100-continue"]) {
+        NSData *continueResponse = [@"HTTP/1.1 100 Continue\r\n\r\n" dataUsingEncoding:NSUTF8StringEncoding];
+        if (!LDWriteAll(ssl, continueResponse.bytes, continueResponse.length)) return;
     }
     NSString *temporary = [self.storagePath stringByAppendingPathComponent:[NSString stringWithFormat:@".%@.part", [[NSUUID UUID] UUIDString]]];
     int file = open(temporary.fileSystemRepresentation, O_CREAT | O_EXCL | O_WRONLY, 0600);
@@ -395,6 +405,8 @@ static NSString *LDIPv4Address(void) {
 - (void)saveToCameraRollIfMedia:(NSString *)path {
     NSString *ext = [[path pathExtension] lowercaseString];
     if ([@[@"jpg", @"jpeg", @"png", @"gif"] containsObject:ext]) {
+        unsigned long long bytes = [[[[NSFileManager defaultManager] attributesOfItemAtPath:path error:NULL] objectForKey:NSFileSize] unsignedLongLongValue];
+        if (bytes > 25 * 1024 * 1024) { [self report:@"Image reçue dans Filza ; trop volumineuse pour la copier dans Photos"]; return; }
         NSData *data = [NSData dataWithContentsOfFile:path];
         if (data) [self.assetsLibrary writeImageDataToSavedPhotosAlbum:data metadata:nil completionBlock:^(NSURL *url, NSError *error) {
             if (error) [self report:@"Fichier reçu, mais copie dans Photos impossible"];

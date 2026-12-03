@@ -13,6 +13,7 @@
 @property (nonatomic, strong) UITableView *historyTable;
 @property (nonatomic, strong) NSArray *entries;
 @property (nonatomic, copy) void (^approvalCompletion)(BOOL);
+@property (nonatomic, strong) NSTimer *codeTimer;
 @end
 
 @implementation LDAppDelegate
@@ -78,14 +79,20 @@
     self.statusLabel.text = @"Prêt sur le réseau Wi-Fi local";
     self.addressLabel.text = self.server.localAddress ? [NSString stringWithFormat:@"https://%@:48320", self.server.localAddress] : @"Connectez l’iPhone au Wi-Fi";
     self.codeLabel.text = self.server.pairCode;
+    [self.codeTimer invalidate];
+    self.codeTimer = [NSTimer scheduledTimerWithTimeInterval:600 target:self selector:@selector(refreshPairCode) userInfo:nil repeats:YES];
     self.fingerprintLabel.text = [NSString stringWithFormat:@"Empreinte TLS SHA-256 :\n%@", self.server.certificateFingerprint ?: @"indisponible"];
     self.entries = [self.server history];
     [self.historyTable reloadData];
 }
 
-- (void)applicationDidEnterBackground:(UIApplication *)application { [self.server stop]; }
+- (void)refreshPairCode {
+    if ([self.server rotatePairCode]) self.codeLabel.text = self.server.pairCode;
+}
+
+- (void)applicationDidEnterBackground:(UIApplication *)application { [self.codeTimer invalidate]; self.codeTimer = nil; [self.server stop]; }
 - (void)applicationWillEnterForeground:(UIApplication *)application { [self startServer]; }
-- (void)applicationWillTerminate:(UIApplication *)application { [self.server stop]; }
+- (void)applicationWillTerminate:(UIApplication *)application { [self.codeTimer invalidate]; [self.server stop]; }
 
 - (void)addPhoto {
     if (![UIImagePickerController isSourceTypeAvailable:UIImagePickerControllerSourceTypePhotoLibrary]) return;
