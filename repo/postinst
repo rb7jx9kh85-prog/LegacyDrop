@@ -1,0 +1,23 @@
+#!/bin/sh
+set -e
+identity_dir=/var/mobile/Library/LegacyDrop
+if [ ! -f "$identity_dir/identity.p12" ]; then
+    if [ ! -x /usr/bin/openssl ]; then
+        echo 'LegacyDrop exige /usr/bin/openssl pour créer son certificat local.' >&2
+        exit 1
+    fi
+    umask 077
+    mkdir -p "$identity_dir"
+    /usr/bin/openssl req -x509 -nodes -newkey rsa:2048 -sha256 -days 3650 \
+        -subj /CN=LegacyDrop -keyout "$identity_dir/server.key" -out "$identity_dir/server.crt" >/dev/null 2>&1
+    /usr/bin/openssl pkcs12 -export -inkey "$identity_dir/server.key" -in "$identity_dir/server.crt" \
+        -out "$identity_dir/identity.p12" -passout pass:legacydrop-local >/dev/null 2>&1
+    rm -f "$identity_dir/server.key" "$identity_dir/server.crt"
+    chown mobile:mobile "$identity_dir" "$identity_dir/identity.p12"
+    chmod 0700 "$identity_dir"
+    chmod 0600 "$identity_dir/identity.p12"
+fi
+mkdir -p /var/mobile/Media/LegacyDrop
+chown mobile:mobile /var/mobile/Media/LegacyDrop
+if [ -x /usr/bin/uicache ]; then su mobile -c /usr/bin/uicache; fi
+exit 0

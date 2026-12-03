@@ -1,0 +1,72 @@
+#!/usr/bin/env python3
+"""Build a flat Cydia APT repository from the locally built package."""
+
+import bz2
+import datetime
+import email.utils
+import gzip
+import hashlib
+import html
+import pathlib
+import shutil
+import subprocess
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+PACKAGE = ROOT / "build/com.legacydrop.app_0.1.0_iphoneos-arm.deb"
+DEST = ROOT / "build/cydia-repo"
+
+
+def digest(path: pathlib.Path, algorithm: str) -> str:
+    value = hashlib.new(algorithm)
+    with path.open("rb") as source:
+        for chunk in iter(lambda: source.read(1024 * 1024), b""):
+            value.update(chunk)
+    return value.hexdigest()
+
+
+def main() -> None:
+    if not PACKAGE.is_file():
+        raise SystemExit("Construisez d'abord le paquet avec ./scripts/build-ios.sh")
+    DEST.mkdir(parents=True, exist_ok=True)
+    (DEST / "debs").mkdir(exist_ok=True)
+    packaged = DEST / "debs" / PACKAGE.name
+    shutil.copy2(PACKAGE, packaged)
+    control = subprocess.check_output(["dpkg-deb", "--field", str(PACKAGE)], text=True).rstrip()
+    stanza = (control + "\n"
+              + f"Filename: debs/{PACKAGE.name}\n"
+              + f"Size: {packaged.stat().st_size}\n"
+              + f"MD5sum: {digest(packaged, 'md5')}\n"
+              + f"SHA256: {digest(packaged, 'sha256')}\n\n")
+    (DEST / "Packages").write_text(stanza, encoding="utf-8")
+    with gzip.GzipFile(filename="", mode="wb", fileobj=(DEST / "Packages.gz").open("wb"), mtime=0) as out:
+        out.write(stanza.encode())
+    (DEST / "Packages.bz2").write_bytes(bz2.compress(stanza.encode()))
+    indexed = [DEST / name for name in ("Packages", "Packages.gz", "Packages.bz2")]
+    release = [
+        "Origin: LegacyDrop",
+        "Label: LegacyDrop",
+        "Suite: stable",
+        "Codename: legacydrop",
+        "Version: 0.1.0",
+        "Architectures: iphoneos-arm",
+        "Components: main",
+        "Description: Transfert local pour anciens appareils iOS",
+        "Date: " + email.utils.format_datetime(datetime.datetime.now(datetime.timezone.utc)),
+        "MD5Sum:",
+    ]
+    release += [f" {digest(path, 'md5')} {path.stat().st_size} {path.name}" for path in indexed]
+    release += ["SHA256:"]
+    release += [f" {digest(path, 'sha256')} {path.stat().st_size} {path.name}" for path in indexed]
+    (DEST / "Release").write_text("\n".join(release) + "\n", encoding="utf-8")
+    (DEST / "index.html").write_text(
+        "<!doctype html><html lang=fr><meta charset=utf-8><title>LegacyDrop Cydia</title>"
+        "<h1>LegacyDrop</h1><p>Dépôt Cydia pour iOS 6 à 9. "
+        "Consultez la documentation et les tests avant l'installation.</p>"
+        f"<p><a href=\"debs/{html.escape(PACKAGE.name)}\">Télécharger le paquet</a></p></html>\n",
+        encoding="utf-8",
+    )
+    print(f"Dépôt local prêt : {DEST}")
+
+
+if __name__ == "__main__":
+    main()

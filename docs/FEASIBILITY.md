@@ -11,7 +11,13 @@
 | Wi-Fi | `idevicediagnostics diagnostics All` : interface active et état `Success` |
 | SSH sur USB | Connexion root réussie à travers `iproxy` |
 | Jailbreak | `dpkg` indique l'architecture `iphoneos-arm`; MobileSubstrate 0.9.6301 est installé |
-| Chaîne ARMv7 | `ld-classic`, SDK iOS 9.3, `ldid` et `dpkg-deb` présents sur le Mac, compilation de LegacyDrop encore à vérifier |
+| Chaîne ARMv7 | `ld-classic`, SDK iOS 9.3, `ldid` et `dpkg-deb` utilisés avec succès ; binaire ARMv7, cible minimale iOS 6.0 |
+| Paquet Cydia local | `com.legacydrop.app` 0.1.0 construit et installé sur l'iPhone 4S |
+| Lancement | Processus natif lancé sur iOS 6.1.3 ; serveur TCP joignable sur le Wi-Fi |
+| HTTPS | TLS 1.2 négocié sur le réseau local ; TLS 1.0 refusé après réglage de la version minimale |
+| HTTP | Page web servie avec réponse 200 ; mauvais code refusé avec réponse 403 |
+| Bonjour | Service `_legacydrop._tcp.local` nommé `iPhone` visible depuis le Mac |
+| Client macOS | Application AppKit ARM64 compilée, lancée et découvrant l'iPhone par Bonjour ; transfert non encore vérifié |
 
 Le service SSH ancien n'annonce que les algorithmes de clé d'hôte `ssh-rsa` et `ssh-dss`. Une connexion a été préparée avec `ssh-rsa` et un fichier `known_hosts` séparé, car le port local 2222 a déjà servi à un autre appareil. Le propriétaire a confirmé le mot de passe SSH existant et la connexion root a réussi. Aucun mot de passe n'est enregistré dans ce projet.
 
@@ -21,20 +27,21 @@ Le [guide Apple d'iOS 7](https://cdsassets.apple.com/live/6GJYWVAV/user/ma1681_i
 
 **Décision provisoire :** construire d'abord un protocole local sur le Wi-Fi ordinaire. Ne pas modifier le firmware Wi-Fi ni promettre une interopérabilité AirDrop native sans preuve et tests sur l'appareil. Les limites actuelles concernent au minimum le logiciel fourni par Apple; la part matérielle/firmware reste à établir expérimentalement.
 
-## Transport prévu
+## Transport prototype
 
-Le [service Bonjour d'Apple](https://developer.apple.com/documentation/foundation/bonjour?language=objc) fournit la publication et la découverte de services sur le réseau local. Une connexion TCP sur le même Wi-Fi, y compris un réseau sans Internet, constitue la première voie à valider. L'adresse IP manuelle servira quand mDNS est filtré. Le protocole de transfert devra vérifier les tailles et noms, demander l'accord avant réception et protéger le contenu par un canal authentifié et chiffré. Aucun serveur distant n'est requis pour ces transferts.
+Le [service Bonjour d'Apple](https://developer.apple.com/documentation/foundation/bonjour?language=objc) publie le prototype sur le réseau local. Le serveur utilise TCP et TLS 1.2, un certificat créé sur l'appareil, un code à six chiffres et une demande d'autorisation sur l'iPhone pour chaque envoi. La réponse au mauvais code est vérifiée ; la confirmation et le transfert complet attendent encore un essai réel. Aucun serveur distant n'est utilisé.
+
+Le tweak tiers TLSFix 1.1 installé sur cet iPhone intercepte SecureTransport et traite les contextes serveur comme des clients TLS. Son code source actuel laisse les contextes serveur à la pile système, mais la version binaire installée ne contient pas cette correction. Le prototype retire la structure « shadow » de TLSFix du contexte serveur via son symbole exporté `sh_free`, sans désactiver TLSFix pour les autres apps. Ce contournement a été testé sur l'appareil avec TLSFix actif ; sa compatibilité avec d'autres versions de TLSFix demande encore un examen.
 
 ## Compilation
 
-La [documentation Theos sur les cibles 32 bits](https://theos.dev/docs/32-bit-deployment) explique pourquoi un ancien éditeur de liens est nécessaire pour iOS 6. Le Mac dispose de `ld-classic` et d'un SDK iOS 9.3 préparé dans le projet Legacy AI. Ces outils sont utilisables comme point de départ, mais un binaire LegacyDrop ARMv7, son paquet Cydia et son lancement réel n'ont pas encore été vérifiés.
+La [documentation Theos sur les cibles 32 bits](https://theos.dev/docs/32-bit-deployment) explique pourquoi un ancien éditeur de liens est nécessaire pour iOS 6. Le script `scripts/build-ios.sh` a produit un Mach-O ARMv7, minimum iOS 6.0, signé avec `ldid`, puis un paquet Debian `iphoneos-arm`. L'installation et le lancement ont été vérifiés sur l'iPhone 4S. La génération du certificat de la post-installation dépend actuellement de `/usr/bin/openssl`, présent sur cet appareil mais pas encore déclaré comme dépendance distribuable.
 
 ## Tests qui restent à faire
 
-- Compilation et contrôle Mach-O ARMv7, cible minimale iOS 6.0 et dépendances.
-- Découverte Bonjour entre le Mac et l'iPhone.
 - Transferts chiffrés et authentifiés dans les deux sens, puis photos, vidéos et autres fichiers.
 - Acceptation, annulation, reprise après erreur, pellicule, dossier Filza et intégrations iOS.
 - Tests iOS 9, iPad 2, navigateurs modernes et désinstallation.
+- Fournir une dépendance de création du certificat reproductible, vérifier les transferts du client macOS et préparer un dépôt Cydia public.
 
-Aucune fonctionnalité de transfert n'est présentée ici comme testée.
+Aucun transfert complet n'est encore présenté ici comme testé.

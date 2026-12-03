@@ -1,0 +1,10 @@
+Package: com.legacydrop.app
+Name: LegacyDrop
+Version: 0.1.0
+Architecture: iphoneos-arm
+Section: Applications
+Priority: optional
+Maintainer: LegacyDrop
+Depends: firmware (>= 6.0), uikittools, openssl
+Description: Transfert local de fichiers pour iPhone et iPad anciens.
+ Application native avec réception acceptée sur l'appareil et interface HTTPS locale.

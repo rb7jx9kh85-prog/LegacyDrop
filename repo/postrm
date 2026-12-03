@@ -1,0 +1,8 @@
+#!/bin/sh
+set -e
+if [ "${1:-}" = purge ]; then
+    rm -f /var/mobile/Library/LegacyDrop/identity.p12
+    rmdir /var/mobile/Library/LegacyDrop 2>/dev/null || true
+fi
+if [ -x /usr/bin/uicache ]; then su mobile -c /usr/bin/uicache; fi
+exit 0
