@@ -8,6 +8,7 @@
 | iPhone USB | `iPhone4,1` (iPhone 4S), iOS 6.1.3, build 10B329 |
 | Appairage USB | `idevicepair validate` : succès |
 | Applications | Cydia apparaît dans l'inventaire `ideviceinstaller list --all` |
+| Wi-Fi | `idevicediagnostics diagnostics All` : interface active et état `Success` |
 | SSH sur USB | Le service sur le port 22 répond à travers `iproxy`; authentification root requise |
 | Chaîne ARMv7 | `ld-classic`, SDK iOS 9.3, `ldid` et `dpkg-deb` présents sur le Mac, compilation de LegacyDrop encore à vérifier |
 
